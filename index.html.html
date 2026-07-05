@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstreSolution - Test de Estrés Académico</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #2d3748;
+            padding: 30px 15px;
+            margin: 0;
+        }
+        .container {
+            max-width: 700px;
+            background: white;
+            padding: 40px;
+            margin: 0 auto 30px auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        h1, h2 { 
+            text-align: center; 
+            color: #0f172a; 
+            margin-bottom: 10px;
+        }
+        h1 { font-size: 28px; font-weight: 800; color: #0284c7; }
+        h2 { font-size: 22px; margin-top: 10px; }
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+            font-size: 15px;
+        }
+        .instrucciones {
+            background-color: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .pregunta { 
+            margin-bottom: 28px; 
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .pregunta p {
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+        .opciones { 
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        label { 
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer; 
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: background 0.2s;
+            font-size: 14px;
+        }
+        label:hover { background-color: #f1f5f9; }
+        input[type="radio"] { transform: scale(1.1); cursor: pointer; }
+        
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #0284c7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.2s;
+        }
+        button:hover { background-color: #0369a1; }
+        
+        #resultado {
+            margin-top: 35px;
+            padding: 25px;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        #resultado h3 { margin-top: 0; font-size: 20px; }
+        #resultado ul { padding-left: 20px; margin-top: 10px; }
+        #resultado li { margin-bottom: 8px; line-height: 1.5; }
+        
+        .nivel-1 { background-color: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+        .nivel-2 { background-color: #fefce8; color: #713f12; border: 1px solid #fef08a; }
+        .nivel-3 { background-color: #fff7ed; color: #9a3412; border: 1px solid #ffedd5; }
+        .nivel-4 { background-color: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        .nivel-5 { background-color: #fff1f2; color: #9f1239; border: 2px dashed #fda4af; }
+
+        .foro-seccion {
+            margin-top: 20px;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 30px;
+        }
+        .foro-form input, .foro-form textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-family: inherit;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        .foro-form textarea { resize: vertical; min-height: 80px; }
+        .btn-foro { background-color: #0f172a; margin-top: 5px; padding: 12px; }
+        .btn-foro:hover { background-color: #1e293b; }
+        
+        .comentarios-lista {
+            margin-top: 25px;
+            max-height: 400px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .comentario-tarjeta {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #64748b;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .comentario-autor { font-weight: bold; font-size: 14px; color: #0f172a; margin-bottom: 4px; }
+        .comentario-fecha { font-size: 11px; color: #94a3b8; margin-bottom: 8px; }
+        .comentario-texto { font-size: 14px; line-height: 1.5; margin: 0; color: #334155; }
+        .sin-comentarios { text-align: center; color: #94a3b8; font-style: italic; font-size: 14px; padding: 20px 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>EstreSolution</h1>
+    <p class="subtitle">Evalúa tu nivel de estrés por carga de trabajos académicos</p>
+    
+    <div class="instrucciones">
+        <strong>Instrucciones:</strong> Responde a las 20 preguntas seleccionando con honestidad la opción que mejor describa tu situación en las últimas semanas.
+    </div>
+
+    <form id="stressForm">
+        <div class="pregunta">
+            <p>1. ¿Te sientes abrumado(a) por la cantidad de tareas o trabajos escolares?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p1" value="0" required> Nunca</label>
+                <label><input type="radio" name="p1" value="1"> Rara vez</label>
+                <label><input type="radio" name="p1" value="2"> A veces</label>
+                <label><input type="radio" name="p1" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p1" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <div class="pregunta">
+            <p>2. ¿Te cuesta concentrarte cuando estudias debido a preocupaciones académicas?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p2" value="0" required> Nunca</label>
+                <label><input type="radio" name="p2" value="1"> Rara vez</label>
+                <label><input type="radio" name="p2" value="2"> A veces</label>
+                <label><input type="radio" name="p2" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p2" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <div class="pregunta">
+            <p>3. ¿Sientes ansiedad antes de un examen o una presentación?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p3" value="0" required> Nunca</label>
+                <label><input type="radio" name="p3" value="1"> Rara vez</label>
+                <label><input type="radio" name="p3" value="2"> A veces</label>
+                <label><input type="radio" name="p3" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p3" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <div class="pregunta">
+            <p>4. ¿Has tenido dificultades para dormir por pensar en tus estudios?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p4" value="0" required> Nunca</label>
+                <label><input type="radio" name="p4" value="1"> Rara vez</label>
+                <label><input type="radio" name="p4" value="2"> A veces</label>
+                <label><input type="radio" name="p4" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p4" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <div class="pregunta">
+            <p>5. ¿Sientes que el tiempo no te alcanza para cumplir con tus responsabilidades académicas?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p5" value="0" required> Nunca</label>
+                <label><input type="radio" name="p5" value="1"> Rara vez</label>
+                <label><input type="radio" name="p5" value="2"> A veces</label>
+                <label><input type="radio" name="p5" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p5" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <div class="pregunta">
+            <p>6. ¿Has dejado de disfrutar actividades que antes te gustaban debido a la carga académica?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p6" value="0" required> Nunca</label>
+                <label><input type="radio" name="p6" value="1"> Rara vez</label>
+                <label><input type="radio" name="p6" value="2"> A veces</label>
+                <label><input type="radio" name="p6" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p6" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <div class="pregunta">
+            <p>7. ¿Te sientes cansado(a) o sin energía durante la jornada de estudios?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p7" value="0" required> Nunca</label>
+                <label><input type="radio" name="p7" value="1"> Rara vez</label>
+                <label><input type="radio" name="p7" value="2"> A veces</label>
+                <label><input type="radio" name="p7" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p7" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <div class="pregunta">
+            <p>8. ¿Has pensado que no eres lo suficientemente capaz para cumplir con las exigencias académicas?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p8" value="0" required> Nunca</label>
+                <label><input type="radio" name="p8" value="1"> Rara vez</label>
+                <label><input type="radio" name="p8" value="2"> A veces</label>
+                <label><input type="radio" name="p8" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p8" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <div class="pregunta">
+            <p>9. ¿Te frustras fácilmente cuando una tarea o materia es difícil?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p9" value="0" required> Nunca</label>
+                <label><input type="radio" name="p9" value="1"> Rara vez</label>
+                <label><input type="radio" name="p9" value="2"> A veces</label>
+                <label><input type="radio" name="p9" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p9" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <div class="pregunta">
+            <p>10. ¿Has experimentado dolores de cabeza, tensión muscular o malestar físico relacionados con el estudio?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p10" value="0" required> Nunca</label>
+                <label><input type="radio" name="p10" value="1"> Rara vez</label>
+                <label><input type="radio" name="p10" value="2"> A veces</label>
+                <label><input type="radio" name="p10" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p10" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <div class="pregunta">
+            <p>11. ¿Procrastinas (dejas para después) las tareas porque te sientes demasiado estresado(a)?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p11" value="0" required> Nunca</label>
+                <label><input type="radio" name="p11" value="1"> Rara vez</label>
+                <label><input type="radio" name="p11" value="2"> A veces</label>
+                <label><input type="radio" name="p11" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p11" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <div class="pregunta">
+            <p>12. ¿Sientes presión por obtener buenas calificaciones?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p12" value="0" required> Nunca</label>
+                <label><input type="radio" name="p12" value="1"> Rara vez</label>
+                <label><input type="radio" name="p12" value="2"> A veces</label>
+                <label><input type="radio" name="p12" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p12" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <div class="pregunta">
+            <p>13. ¿Te comparas constantemente con el rendimiento de otros estudiantes?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p13" value="0" required> Nunca</label>
+                <label><input type="radio" name="p13" value="1"> Rara vez</label>
+                <label><input type="radio" name="p13" value="2"> A veces</label>
+                <label><input type="radio" name="p13" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p13" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <div class="pregunta">
+            <p>14. ¿Te cuesta relajarte incluso cuando ya terminaste de estudiar?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p14" value="0" required> Nunca</label>
+                <label><input type="radio" name="p14" value="1"> Rara vez</label>
+                <label><input type="radio" name="p14" value="2"> A veces</label>
+                <label><input type="radio" name="p14" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p14" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <div class="pregunta">
+            <p>15. ¿Has sentido ganas de abandonar alguna materia o tus estudios por el estrés?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p15" value="0" required> Nunca</label>
+                <label><input type="radio" name="p15" value="1"> Rara vez</label>
+                <label><input type="radio" name="p15" value="2"> A veces</label>
+                <label><input type="radio" name="p15" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p15" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <div class="pregunta">
+            <p>16. ¿El estrés académico ha afectado tu relación con familiares o amigos?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p16" value="0" required> Nunca</label>
+                <label><input type="radio" name="p16" value="1"> Rara vez</label>
+                <label><input type="radio" name="p16" value="2"> A veces</label>
+                <label><input type="radio" name="p16" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p16" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <div class="pregunta">
+            <p>17. ¿Sientes que tienes poco control sobre tus responsabilidades académicas?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p17" value="0" required> Nunca</label>
+                <label><input type="radio" name="p17" value="1"> Rara vez</label>
+                <label><input type="radio" name="p17" value="2"> A veces</label>
+                <label><input type="radio" name="p17" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p17" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <div class="pregunta">
+            <p>18. ¿Te resulta difícil mantener la motivación para estudiar?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p18" value="0" required> Nunca</label>
+                <label><input type="radio" name="p18" value="1"> Rara vez</label>
+                <label><input type="radio" name="p18" value="2"> A veces</label>
+                <label><input type="radio" name="p18" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p18" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <div class="pregunta">
+            <p>19. ¿Sientes nerviosismo o preocupación la mayor parte del tiempo por temas académicos?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p19" value="0" required> Nunca</label>
+                <label><input type="radio" name="p19" value="1"> Rara vez</label>
+                <label><input type="radio" name="p19" value="2"> A veces</label>
+                <label><input type="radio" name="p19" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p19" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <div class="pregunta">
+            <p>20. ¿Consideras que el estrés está afectando tu bienestar general?</p>
+            <div class="opciones">
+                <label><input type="radio" name="p20" value="0" required> Nunca</label>
+                <label><input type="radio" name="p20" value="1"> Rara vez</label>
+                <label><input type="radio" name="p20" value="2"> A veces</label>
+                <label><input type="radio" name="p20" value="3"> Frecuentemente</label>
+                <label><input type="radio" name="p20" value="4"> Siempre</label>
+            </div>
+        </div>
+
+        <button type="button" onclick="calcularEstres()">Calcular Nivel de Estrés</button>
+    </form>
+
+    <div id="resultado"></div>
+
+    <div class="foro-seccion">
+        <h2>Foro Comunitario EstreSolution</h2>
+        <p class="subtitle" style="margin-bottom: 20px;">¿Qué te funciona a ti para bajar el estrés? Deja tus recomendaciones o lee a otros compañeros de la comunidad.</p>
+        
+        <div class="foro-form">
+            <input type="text" id="foroNombre" placeholder="Tu nombre o carrera (Ej: Estudiante de Psicología / Anónimo)" required>
+            <textarea id="foroMensaje" placeholder="Escribe aquí tus tips, recomendaciones o palabras de apoyo..." required></textarea>
+            <button type="button" class="btn-foro" onclick="agregarComentario()">Publicar Recomendación</button>
+        </div>
+
+        <div class="comentarios-lista" id="comentariosLista"></div>
+    </div>
+</div>
+
+<script>
+// --- LÓGICA DEL TEST ---
+function calcularEstres() {
+    const form = document.getElementById('stressForm');
+    const formData = new FormData(form);
+    let totalPuntos = 0;
+    let preguntasRespondidas = 0;
+
+    for (let value of formData.values()) {
+        totalPuntos += parseInt(value);
+        preguntasRespondidas++;
+    }
+
+    if (preguntasRespondidas < 20) { 
+        alert("Por favor, responde a todas las 20 preguntas antes de continuar.");
+        return;
+    }
+
+    const resultadoDiv = document.getElementById('resultado');
+    resultadoDiv.style.display = 'block';
+    resultadoDiv.className = ''; 
+
+    if (totalPuntos <= 20) {
+        resultadoDiv.classList.add('nivel-1');
+        resultadoDiv.innerHTML = `
+            <h3>Nivel 1: Estrés Muy Bajo (${totalPuntos} puntos)</h3>
+            <p><strong>Resultado:</strong> El estudiante maneja un bienestar óptimo y mantiene hábitos saludables que satisfacen adecuadamente las demandas académicas.</p>
+        `;
+    } else if (totalPuntos <= 40) {
+        resultadoDiv.classList.add('nivel-2');
+        resultadoDiv.innerHTML = `
+            <h3>Nivel 2: Estrés Bajo (${totalPuntos} puntos)</h3>
+            <p><strong>Recomendaciones para ti:</strong></p>
+            <ul>
+                <li>🌬️ <strong>Respira 4-4:</strong> Inhala 4 segundos y exhala 4 segundos. Repite 5 veces.</li>
+                <li>🧘 <strong>Pausa de 2 minutos:</strong> Cierra los ojos y concéntrate solo en tu respiración.</li>
+                <li>😌 <strong>Respira profundo:</strong> Inhala por la nariz y exhala lentamente por la boca durante 1 minuto.</li>
+                <li>⏸️ <strong>Haz una pausa:</strong> Levántate, estira tu cuerpo y respira profundamente 5 veces.</li>
+                <li>🎧 <strong>Relájate:</strong> Escucha música tranquila mientras haces respiraciones lentas.</li>
+                <li>🚶 <strong>Camina un poco:</strong> Da una caminata de 5 minutos mientras respiras de forma pausada.</li>
+                <li>💧 <strong>Hidrátate:</strong> Bebe un vaso de agua y realiza 5 respiraciones profundas.</li>
+                <li>🌿 <strong>Desconéctate:</strong> Aléjate de las pantallas durante 5 minutos y respira con calma.</li>
+            </ul>
+        `;
+    } else if (totalPuntos <= 60) {
+        resultadoDiv.classList.add('nivel-3');
+        resultadoDiv.innerHTML = `
+            <h3>Nivel 3: Estrés Moderado (${totalPuntos} puntos)</h3>
+            <p><strong>Recomendaciones para ti:</strong></p>
+            <ul>
+                <li>📅 <strong>Planifica tu día:</strong> Organiza tus tareas antes de comenzar a estudiar.</li>
+                <li>⏰ <strong>Usa la técnica Pomodoro:</strong> Estudia 25 minutos y descansa 5.</li>
+                <li>🎯 <strong>Empieza por lo importante:</strong> Realiza primero las tareas más difíciles.</li>
+                <li>📝 <strong>Haz una lista:</strong> Anota y marca las tareas que vayas completando.</li>
+                <li>📚 <strong>Estudia por bloques:</strong> Divide el contenido en partes pequeñas.</li>
+                <li>📵 <strong>Evita distracciones:</strong> Silencia las notificaciones mientras estudias.</li>
+                <li>🎒 <strong>Prepara tu espacio:</strong> Mantén un lugar limpio y ordenado para estudiar.</li>
+                <li>⏳ <strong>No dejes todo para el final:</strong> Avanza un poco cada día.</li>
+                <li>🔄 <strong>Repasa con frecuencia:</strong> Dedica unos minutos a revisar lo aprendido.</li>
+                <li>✅ <strong>Establece metas pequeñas:</strong> Cumple un objetivo a la vez para mantener la motivación.</li>
+            </ul>
+        `;
+    } else if (totalPuntos <= 74) {
+        resultadoDiv.classList.add('nivel-4');
+        resultadoDiv.innerHTML = `
+            <h3>Nivel 4: Estrés Alto (${totalPuntos} puntos)</h3>
+            <p><strong>Recomendaciones para ti:</strong></p>
+            <ul>
+                <li>🧘 <strong>Respira y relájate:</strong> Dedica 2 minutos a respirar profundamente.</li>
+                <li>🎵 <strong>Escucha música relajante:</strong> Tómate unos minutos para desconectarte.</li>
+                <li>💬 <strong>Habla con alguien:</strong> Comparte cómo te sientes con un amigo o familiar.</li>
+                <li>😊 <strong>Haz una actividad que disfrutes:</strong> Lee, dibuja o escucha tu música favorita.</li>
+                <li>🌿 <strong>Sal a caminar:</strong> Un paseo corto puede ayudarte a despejar la mente.</li>
+                <li>😴 <strong>Descansa bien:</strong> Procura dormir entre 7 y 9 horas cada noche.</li>
+                <li>☀️ <strong>Tómate un descanso:</strong> Haz una pausa cuando te sientas saturado.</li>
+                <li>❤️ <strong>Sé amable contigo:</strong> Recuerda que aprender lleva tiempo y es normal cometer errores.</li>
+                <li>🤝 <strong>Busca apoyo:</strong> Si el estrés persiste, habla con un docente, tutor u orientador.</li>
+                <li>🌸 <strong>Practica la gratitud:</strong> Piensa en tres cosas positivas que hayan ocurrido en tu día.</li>
+            </ul>
+        `;
+    } else {
+        resultadoDiv.classList.add('nivel-5');
+        resultadoDiv.innerHTML = `
+            <h3>Nivel 5: Estrés Muy Alto (${totalPuntos} puntos)</h3>
+            <p><strong>Atención prioritaria requerida:</strong> Tu nivel de estrés es sumamente elevado en este momento.</p>
+            <p>🚨 Al haber alcanzado este nivel, <strong>serás puesto en contacto de inmediato con un psicólogo del área de Bienestar Estudiantil de la UPC</strong> para darte acompañamiento integral, confidencial y ayudarte a manejar tu carga académica.</p>
+        `;
+    }
+
+    resultadoDiv.scrollIntoView({ behavior: 'smooth' });
+}
+
+// --- LÓGICA DEL FORO ---
+const comentariosIniciales = [
+    { nombre: "Luciana (Arquitectura UPC)", texto: "Para entregas finales, avanzar 1 hora diaria una semana antes quita todo el peso de encima. ¡Sí se puede!", fecha: "05/07/2026" },
+    { nombre: "Anónimo (Negocios)", texto: "No tengan miedo de agendar una cita en Bienestar UPC, te ayudan un montón a organizarte cuando sientes que ya no puedes más.", fecha: "05/07/2026" }
+];
+
+document.addEventListener("DOMContentLoaded", () => {
+    if (!localStorage.getItem("estreSolutionForo")) {
+        localStorage.setItem("estreSolutionForo", JSON.stringify(comentariosIniciales));
+    }
+    mostrarComentarios();
+});
+
+function mostrarComentarios() {
+    const lista = document.getElementById("comentariosLista");
+    const comentarios = JSON.parse(localStorage.getItem("estreSolutionForo")) || [];
+    
+    if (comentarios.length === 0) {
+        lista.innerHTML = `<div class="sin-comentarios">Nadie ha dejado recomendaciones aún. ¡Sé el primero!</div>`;
+        return;
+    }
+    
+    lista.innerHTML = comentarios.map(c => `
+        <div class="comentario-tarjeta">
+            <div class="comentario-autor">${escapeHTML(c.nombre)}</div>
+            <div class="comentario-fecha">${c.fecha}</div>
+            <p class="comentario-texto">${escapeHTML(c.texto)}</p>
+        </div>
+    `).join('');
+}
+
+function agregarComentario() {
+    const nombreInput = document.getElementById("foroNombre");
+    const mensajeInput = document.getElementById("foroMensaje");
+    
+    const nombre = nombreInput.value.trim();
+    const texto = mensajeInput.value.trim();
+    
+    if (!nombre || !texto) {
+        alert("Por favor, completa ambos campos para publicar tu recomendación.");
+        return;
+    }
+    
+    const fechaActual = new Date().toLocaleDateString('es-PE');
+    const nuevoComentario = { nombre, texto, fecha: fechaActual };
+    
+    const comentarios = JSON.parse(localStorage.getItem("estreSolutionForo")) || [];
+    comentarios.unshift(nuevoComentario);
+    
+    localStorage.setItem("estreSolutionForo", JSON.stringify(comentarios));
+    
+    nombreInput.value = "";
+    mensajeInput.value = "";
+    mostrarComentarios();
+}
+
+function escapeHTML(str) {
+    return str.replace(/[&<>'"]/g, 
+        tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+    );
+}
+</script>
+
+</body>
+</html>
